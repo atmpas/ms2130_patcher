@@ -1,7 +1,7 @@
 # Macrosilicon/UltraSemi MS2130 firmware patcher
 ## Disables sharpening, scaling, etc.
 
-This tool patches the [firmware with 4K support](https://github.com/damnnfo/ms2130-firmware/blob/main/4k%20not%20tested/MS2130%204K2.bin) and applies the register changes also found in [hsdaoh](https://github.com/steve-m/hsdaoh).
+This tool patches the [firmware with Windows 11 fix](https://github.com/damnnfo/ms2130-firmware/blob/main/OCap_20250218.bin) and applies the register changes also found in [hsdaoh](https://github.com/steve-m/hsdaoh).
 
 You can use [ms-tools](https://github.com/BertoldVdb/ms-tools) to flash the firmware.
 Make sure to backup your firmware:

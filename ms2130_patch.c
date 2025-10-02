@@ -32,7 +32,7 @@
 #include <sys/stat.h>
 
 #define CODE_OFFSET	0x30
-#define CODE_CHECKSUM	0x09db
+#define CODE_CHECKSUM	0xe19b
 
 /* Patch the firmware to disable scaler, sharpening etc., also see
  * https://github.com/steve-m/hsdaoh/blob/21a4b470b4c079792034258304f6044bddc8abad/src/libhsdaoh.c#L205 */
@@ -41,37 +41,37 @@ void patch_firmware(uint8_t *code)
 	/* patch function call from clear_extmem_mask() to set_extmem_mask()
 	 * so that the result is:
 	 * set_extmem_mask(0xf6be, 0x11) */
-	code[0x9604] = 0xbf;
-	code[0x9605] = 0x44;
+	code[0xa7d1 - CODE_OFFSET] = 0xcd;
+	code[0xa7d2 - CODE_OFFSET] = 0x9a;
 
 	/* patch function call from clear_extmem_mask() to set_extmem_mask()
 	 * so that the result is:
 	 * set_extmem_mask(0xf6bf, 0x11) */
-	code[0x960d] = 0xbf;
-	code[0x960e] = 0x44;
+	code[0xa7da - CODE_OFFSET] = 0xcd;
+	code[0xa7db - CODE_OFFSET] = 0x9a;
 
-	/* patch function call from FUN_CODE_b8ad() to clear_extmem_mask()
+	/* patch function call from FUN_CODE_c742() to clear_extmem_mask()
 	 * so that the result is:
 	 * clear_extmem_mask(0xf6b0, 0x01) (clear bit 0) */
-	code[0xbe90] = 0x00;
-	code[0xbe91] = 0x06;
+	code[0xcd16 - CODE_OFFSET] = 0x00;
+	code[0xcd17 - CODE_OFFSET] = 0x06;
 
 	/* patch value of call to set_extmem_mask()
 	 * so that the result is:
 	 * set_extmem_mask(0xf600, 0x80) (set bit 7) */
-	code[0xbee8] = 0x80;
+	code[0xcd6e - CODE_OFFSET] = 0x80;
 
 	/* horizontal scaler config, patch out function call to calculation subroutine
 	 * and force disable of scaling */
-	code[0x937e] = 0x00; // NOP
-	code[0x937f] = 0x7e; // MOV R6
-	code[0x9380] = 0x10; // #0x10
+	code[0xa4f0 - CODE_OFFSET] = 0x00; // NOP
+	code[0xa4f1 - CODE_OFFSET] = 0x7e; // MOV R6
+	code[0xa4f2 - CODE_OFFSET] = 0x10; // #0x10
 
 	/* vertical scaler config, patch out function call to calculation subroutine
 	 * and force disable of scaling */
-	code[0x9399] = 0x00; // NOP
-	code[0x939a] = 0x7e; // MOV R6
-	code[0x939b] = 0x10; // #0x10
+	code[0xa50b - CODE_OFFSET] = 0x00; // NOP
+	code[0xa50c - CODE_OFFSET] = 0x7e; // MOV R6
+	code[0xa50d - CODE_OFFSET] = 0x10; // #0x10
 }
 
 uint16_t calculate_header_checksum(uint8_t *data, uint16_t len)
@@ -98,7 +98,7 @@ uint16_t calculate_code_checksum(uint8_t *data, uint16_t len)
 
 int main(int argc, char *argv[])
 {
-	FILE *fp = fopen("./4k2.bin", "rb");
+	FILE *fp = fopen("./OCap_20250218.bin", "rb");
 	if (!fp) {
 		printf("Error opening file\n");
 		goto err;
@@ -152,7 +152,7 @@ int main(int argc, char *argv[])
 	fw[CODE_OFFSET + code_len + 3] = calc_code_csum & 0xff;
 
 	/* write the resulting file */
-	fp = fopen("./patched.bin", "wb");
+	fp = fopen("./OCap_20250218_patched.bin", "wb");
 	fwrite(fw, 1, file_len, fp);
 
 err:
